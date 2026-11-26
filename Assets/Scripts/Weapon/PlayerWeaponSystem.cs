@@ -8,6 +8,7 @@ namespace CDB.Input
     public class PlayerWeaponSystem : MonoBehaviour
     {
         [SerializeField] private List<GameObject> _weapons;
+        [SerializeField] private AudioSource _audioSourceGun;
 
         public IWeapon iCurrentWeapon;
         private int _indexWeapon = 0;
@@ -18,6 +19,9 @@ namespace CDB.Input
 
         [Inject]
         private PlayerInput _playerInput;
+        [Inject]
+        private Animator _animatorHand;
+        
 
         private void Awake()
         {
@@ -33,6 +37,8 @@ namespace CDB.Input
             _shootAction.performed += ShootPressed;
             _rechargeAction.performed += RechargePressed;
             _changeWeaponAction.performed += ChangeWeapon;
+
+            _shootAction.canceled += ShootCanceled;
         }
 
         private void OnDisable()
@@ -92,7 +98,15 @@ namespace CDB.Input
         private void ShootPressed(InputAction.CallbackContext context)
         {
             if (iCurrentWeapon == null) return;
+            _animatorHand.SetBool("IsShoot", true);
+            _audioSourceGun.clip = iCurrentWeapon.AudioShoot[UnityEngine.Random.Range(0, iCurrentWeapon.AudioShoot.Length)];
+            _audioSourceGun.Play();
             iCurrentWeapon.Shoot();
+        }
+
+        private void ShootCanceled(InputAction.CallbackContext context)
+        {
+            _animatorHand.SetBool("IsShoot", false);
         }
 
         private void RechargePressed(InputAction.CallbackContext context)
